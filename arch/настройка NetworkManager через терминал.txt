@@ -1,0 +1,47 @@
+Установить:
+  sudo pacman -S networkmanager
+
+Остановить systemd-networkd, если ранее был запущен:
+  sudo systemctl stop  systemd-networkd
+  sudo systemctl disable --now systemd-networkd
+Возможно нужно удалить и файлы в /etc/systemd/network/*
+
+Добавить в автозапуск:
+  sudo systemctl enable --now NetworkManager
+
+Посмотреть название интерфейса
+  nmcli dev status
+будет например enp0s3
+
+Добавить и настроить соединение
+sudo nmcli connection add type ethernet \
+  con-name static-enp0s3 \
+  ifname enp0s3 \
+  ipv4.method manual \
+  ipv4.addresses 192.168.1.50/24 \
+  ipv4.gateway 192.168.1.1 \
+  ipv4.dns "8.8.8.8 1.1.1.1"
+
+Активаировать подключение 
+  sudo nmcli connection up static-enp0s3
+
+
+Можно отредактировать существующее соединение:
+# Посмотреть существующие
+nmcli con show
+
+# Пример редактирования существующего подключения
+sudo nmcli con modify "Wired connection 1" \
+  ipv4.method manual \
+  ipv4.addresses 192.168.1.50/24 \
+  ipv4.gateway 192.168.1.1 \
+  ipv4.dns "8.8.8.8 1.1.1.1"
+
+Перазапустить существующее соединение:
+  sudo nmcli connection down "Wired connection 1"
+  sudo nmcli connection up "Wired connection 1"
+
+Пробовал добавлять. Сработало. После перезагрузки соединение восстановилось.
+
+Установить апплет управления сетью
+  sudo pacman -S network-manager-applet
